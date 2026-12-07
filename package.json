@@ -1,0 +1,29 @@
+{
+  "name": "teams-pdfcraft",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Microsoft Teams tab that hosts PdfCraft (static, Cloudflare Pages Free).",
+  "packageManager": "pnpm@12.21.0",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "build:web": "pnpm --filter web build",
+    "assemble": "node scripts/assemble.mjs",
+    "build": "pnpm build:web && pnpm assemble",
+    "test": "pnpm --filter web test",
+    "typecheck": "pnpm --filter web typecheck",
+    "check:config": "node scripts/check-config.mjs",
+    "check:limits": "node scripts/check-deploy-limits.mjs",
+    "check:functions": "node scripts/check-no-functions.mjs",
+    "check:headers": "node scripts/check-headers.mjs",
+    "check:secrets": "node scripts/check-secrets.mjs",
+    "verify": "pnpm build && pnpm check:limits && pnpm check:functions && pnpm check:headers && pnpm test && pnpm package:teams && pnpm check:secrets",
+    "package:teams": "node scripts/package-teams.mjs",
+    "check:live": "node scripts/check-live.mjs",
+    "deploy:once": "node scripts/deploy.mjs"
+  },
+  "devDependencies": {
+    "wrangler": "^4.171.0"
+  }
+}
