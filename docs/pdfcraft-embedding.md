@@ -13,8 +13,31 @@ Method: static reading only (HOSTING.md, index.html, JS glue, strings/sections o
 | d. Visual fill and sign | **Likely yes, unverified at runtime** | wasm strings: "Add signature", "Add initials", "Signature", "Initials", "signature.png", many "Fill & Sign" strings (including "Fill & Sign text is Western European only"). README lists forms/signature fields and "basic digital signatures". Whether a placed image/drawn/typed signature is flattened into the saved PDF could not be confirmed statically. | Verify with a manual run once the size blocker is resolved. If it cannot place and save a visual signature, that is a second stop condition. |
 | e. SharedArrayBuffer / Atomics / threads | **No** | wasm memory section is `min=453 pages, flag 0x00` (not shared, so no wasm threads); glue has no `SharedArrayBuffer`, `Atomics` or `crossOriginIsolated`; HOSTING.md: "PdfCraft doesn't use SharedArrayBuffer ... doesn't need COEP". The "SharedArrayBuffer"/"Atomics" strings in the wasm are JS builtin names (embedded script engine for forms), not use. OCR uses ordinary Web Workers (no special headers). | No COOP/COEP needed. Do not copy upstream `_headers`/`.htaccess`, which set `Cross-Origin-Opener-Policy: same-origin` (spec forbids it). Upstream says COOP has no effect inside an iframe; still omit it. |
 
+## Size-optimized rebuild attempt (2026-12-07)
+
+Authorized by the user. Source: `https://github.com/storytold/pdfcraft` tag v0.23.2, commit `1955e5635f37405e001a086eb00f06762d3296a7`, cloned shallow into a temporary directory outside the repo (no source or brand assets copied here). Build: `cargo build --release --target wasm32-unknown-unknown -p pdfcraft-web --locked`, with the repo's own `.cargo/config.toml` (`+simd128`), `wasm-bindgen` 0.2.129 (matches Cargo.lock) with `--target web`, Binaryen `version_134.a` `wasm-opt -Oz --converge`. Profile changes were environment overrides only (`CARGO_PROFILE_RELEASE_OPT_LEVEL=z`, `LTO=fat`, `PANIC=abort`, `CODEGEN_UNITS=1`); no source file was edited.
+
+| Build | Final wasm | MiB |
+|---|---|---|
+| upstream release | 116,594,438 | 111.19 |
+| opt-level z, fat LTO, panic abort, wasm-opt -Oz (stable 1.100) | 47,680,648 (sha256 `0e47646eb7860a570b6119f61573adbdd93f59d6ccdd86abc144706acddcc787`) | 45.47 |
+| nightly 1.102, build-std, immediate-abort, no location detail, no Debug fmt | 45,838,038 (sha256 `3ae60e5a590b31764bb3898cd7a8e565fd42bb25db51615fe5a66ab7ba52d918`) | 43.71 |
+
+Baseline build for the first measurement (release profile as shipped) was 152 MB before `wasm-opt`. In the 47.7 MB build: code 35.7 MB, data 11.7 MB. Details and why a further cut needs a source fork are in `BLOCKERS.md`. The smaller artifacts are **not** vendored: none is under 25 MiB, so `vendor/pdfcraft/build/` is intentionally absent and the Phase 0 stop condition stands.
+
+### Verified from source (item d, was unverified)
+
+Visual signing exists and is flattened by the engine, in the native-embed path:
+- Placing: `crates/engine/src/commands.rs` commands `sign.fill.signature` / `sign.fill.initials` / `sign.fill.text` / date/check/cross/dot/line; signature graphics from `crates/engine/src/fill_sign.rs` (typed script font), `signature_image.rs` (image) and `signature_scan.rs`; drawn signatures through the Fill & Sign panel (`crates/ui-egui/src/tools/sign_ui/`). Each mark is an annotation with `fill_sign = true`.
+- Flatten: `Edit::FlattenFillSign` (`crates/engine/src/edit.rs`, "Bake Fill & Sign text, marks and signatures into the page") applied by `PdfCraftApp::flatten_fill_sign_in` (`crates/ui-egui/src/editing/save.rs`). On Save, a placed signature triggers the "Lock signatures" question (`ask_lock`, `answer_lock_signatures`); the preference `flatten_fill_sign_on_save` (default `false`, Preferences ▸ Fill & Sign ▸ "Flatten Fill & Sign when saving") flattens on every save. Not offered for digitally signed documents. Engine tests: `crates/engine/src/tests.rs::flattening_fill_and_sign_*`.
+- Save in the web build: `start_save` (wasm32) calls `save_to_host`, which posts `pdfcraft:save` with the document bytes to the framing page when connected via `?host=parent`; otherwise it falls back to a browser download. So the shell's "save" is the upstream message, and no second save path is needed. The shell must make sure the signature is flattened (the user answers "Lock"/turns on the preference) before it uploads; unflattened Fill & Sign marks are saved as removable annotations.
+
+### Exact host protocol (upstream `craft-web-host` 0.1.0, `?host=parent`, same-origin iframe)
+
+Host to app: `{type:"pdfcraft:open", name, bytes:ArrayBuffer}` (transfer; host open limit 512 MiB, name cut to 255), `{type:"pdfcraft:host", version, handoff?}`, `{type:"pdfcraft:saved", id}`. App to host: `{type:"pdfcraft:ready", version:"1", appVersion}`, `{type:"pdfcraft:save", name, bytes, id?, saveAs?}`, `{type:"pdfcraft:dirty", dirty}`, `{type:"pdfcraft:failed", error, id?}`, `{type:"pdfcraft:handoff", ...}`. Only the same-origin parent window is heard and answered. The shell must accept messages only from `event.origin === location.origin` and `event.source === iframe.contentWindow`.
+
 ## Decision
-a, b, c exist, so no bridge would be needed and no wasm change. But the 25 MiB file limit is hit by the main wasm (116.6 MB), so the build cannot be deployed to Cloudflare Pages Free. No workaround attempted. Phase 0 ends here with `BLOCKERS.md`.
+a, b, c exist, so no bridge would be needed and no wasm change. d is verified from source. e is no. But even the best size-optimized rebuild is 43.7 to 45.5 MiB, over the 25 MiB Cloudflare Pages Free file limit, so the build cannot be deployed. No workaround attempted. Phase 0 ends here with `BLOCKERS.md`.
 
 ## Other notes
 - `index.html` is a module script that loads `./pdfcraft-web-<hash>.js` and `./..._bg.wasm` with relative URLs, so a versioned path `/pdfcraft/0.23.2/` works. It carries SRI hashes; any edit to those files breaks them.
