@@ -1,0 +1,16 @@
+/* System fonts only: no web fonts, no CDNs. */
+html,
+body,
+#root {
+  height: 100%;
+  margin: 0;
+}
+
+body {
+  font-family: "Segoe UI", "Segoe UI Web (West European)", -apple-system, BlinkMacSystemFont, Roboto, "Helvetica Neue", sans-serif;
+}
+
+.auth-status {
+  padding: 24px;
+  font-size: 14px;
+}
