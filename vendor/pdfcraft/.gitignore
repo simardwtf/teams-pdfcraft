@@ -1,0 +1,3 @@
+# zip is reproducible from VERSION.txt; the main wasm exceeds GitHub's 100 MB push limit and Cloudflare's 25 MiB limit
+*.zip
+web/**/pdfcraft-web-*_bg.wasm

@@ -1,0 +1,7 @@
+PdfCraft version: 0.23.2 (tag v0.23.2)
+Source: https://github.com/storytold/pdfcraft/releases/tag/v0.23.2
+Asset: pdfcraft-web-0.23.2.zip (49477450 bytes)
+SHA256: b5e754838b000e4ad1633cfe9f73b268a3a1dc905ffcfbfdbadd530c9358dedb
+Verified against SHA256SUMS.txt from the same release: MATCH (SHA256SUMS.txt.asc GPG signature not checked)
+License: MIT OR Apache-2.0 (LICENSE-MIT, LICENSE-APACHE, NOTICE, ATTRIBUTION.md, licenses/ kept in web/pdfcraft-web-0.23.2/)
+STATUS: Phase 0 FAILED the 25 MiB per-file limit: pdfcraft-web-4f567adfec4b02d7_bg.wasm = 116594438 bytes. See /BLOCKERS.md
