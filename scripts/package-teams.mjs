@@ -1,13 +1,20 @@
-// Renders teams-app/manifest.json with project.config.json values, validates it with atk validate,
-// and writes teams-app/build/appPackage.zip (exactly manifest.json, color.png, outline.png) with a
-// dependency-free zip writer. `atk package` is not used: it requires an m365agents.yml project scaffold.
+// Renders teams-app/manifest.json with the entraAppId from project.config.json, checks that every
+// https URL is under the GitHub Pages site and every validDomain is its host, validates it with
+// atk validate, and writes teams-app/build/appPackage.zip (exactly manifest.json, color.png,
+// outline.png) with a dependency-free zip writer. `atk package` is not used: it requires an
+// m365agents.yml project scaffold.
 import { readFileSync, writeFileSync, mkdirSync, rmSync, copyFileSync, existsSync } from "node:fs";
 import { join } from "node:path";
 import { deflateRawSync, crc32 } from "node:zlib";
 import { spawnSync } from "node:child_process";
-import { ROOT, loadConfig, PLACEHOLDER_HOST, PLACEHOLDER_APP_ID, fail } from "./lib.mjs";
+import { ROOT, loadConfig, PLACEHOLDER_APP_ID, fail } from "./lib.mjs";
 
-const cfg = loadConfig();
+let cfg;
+try {
+  cfg = loadConfig();
+} catch (e) {
+  fail(e.message);
+}
 const appDir = join(ROOT, "teams-app");
 const build = join(appDir, "build");
 const staging = join(build, "stage");
@@ -20,12 +27,18 @@ for (const f of ["manifest.json", "color.png", "outline.png"]) {
 rmSync(build, { recursive: true, force: true });
 mkdirSync(staging, { recursive: true });
 
-let text = readFileSync(join(appDir, "manifest.json"), "utf8");
-text = text
-  .replaceAll("teams-pdfcraft.pages.dev", `${cfg.pagesProject}.pages.dev`)
-  .replaceAll(PLACEHOLDER_HOST, cfg.publicHost)
-  .replaceAll(PLACEHOLDER_APP_ID, cfg.entraAppId);
-JSON.parse(text); // must still be valid JSON
+const text = readFileSync(join(appDir, "manifest.json"), "utf8").replaceAll(PLACEHOLDER_APP_ID, cfg.entraAppId);
+const parsed = JSON.parse(text); // must still be valid JSON
+
+// Manifest URLs are literal; they must match project.config.json.
+const urlErrors = [];
+(function visit(v, path) {
+  if (typeof v === "string") {
+    if (/^https?:\/\//i.test(v) && path !== "$schema" && !v.startsWith(cfg.siteUrl)) urlErrors.push(`${path} = ${v} is not under ${cfg.siteUrl}`);
+  } else if (v && typeof v === "object") for (const [k, c] of Object.entries(v)) visit(c, path ? `${path}.${k}` : k);
+})(parsed, "");
+for (const d of parsed.validDomains ?? []) if (d !== cfg.publicHost) urlErrors.push(`validDomains contains ${d}; only ${cfg.publicHost} is allowed`);
+if (urlErrors.length) fail(urlErrors);
 writeFileSync(join(staging, "manifest.json"), text);
 copyFileSync(join(appDir, "color.png"), join(staging, "color.png"));
 copyFileSync(join(appDir, "outline.png"), join(staging, "outline.png"));

@@ -36,9 +36,13 @@ export function toTeamsTheme(theme: string | undefined): TeamsTheme {
   return theme === "dark" || theme === "contrast" ? theme : "default";
 }
 
-/** Channel mode needs both the team's group id and the channel id. */
-export function channelOf(context: app.Context): { groupId: string; channelId: string } | null {
-  const groupId = context.team?.groupId;
+/**
+ * Channel mode needs the channel's host team group id and the channel id. In
+ * shared and private channels `team.groupId` can be the team the user is viewing
+ * from, while the channel (and its Files folder) belongs to `channel.ownerGroupId`.
+ */
+export function channelOf(context: Pick<app.Context, "team" | "channel">): { groupId: string; channelId: string } | null {
+  const groupId = context.channel?.ownerGroupId || context.team?.groupId;
   const channelId = context.channel?.id;
   return groupId && channelId ? { groupId, channelId } : null;
 }

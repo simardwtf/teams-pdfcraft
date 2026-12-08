@@ -10,10 +10,9 @@ const files = r.stdout.toString("utf8").split("\0").filter(Boolean);
 
 const errors = [];
 const SKIP_EXT = /\.(png|jpe?g|gif|ico|wasm|onnx|zip|woff2?|ttf|pdf|bin)$/i;
-// Vendored engine and the lockfile carry integrity hashes; docs describe the patterns by name.
-const SKIP_PATH = /^(vendor\/pdfcraft\/(web|build)\/|pnpm-lock\.yaml$|scripts\/check-secrets\.mjs$|docs\/)/;
+// The lockfile carries integrity hashes; docs describe the patterns by name.
+const SKIP_PATH = /^(pnpm-lock\.yaml$|scripts\/check-secrets\.mjs$|docs\/)/;
 const patterns = [
-  [/CLOUDFLARE_API_TOKEN[ \t]*=[ \t]*\S+/, "CLOUDFLARE_API_TOKEN assignment"],
   [/client_secret/i, "client_secret"],
   [/-----BEGIN [A-Z ]*PRIVATE KEY-----/, "private key"],
   [/\bgh[pousr]_[A-Za-z0-9]{36,}\b/, "GitHub token"],
@@ -39,8 +38,6 @@ for (const f of files) {
     const hit = lines.find((line) => {
       const m = re.exec(line);
       if (!m) return false;
-      // documentation-style placeholders: CLOUDFLARE_API_TOKEN=<token> / ${{ secrets... }}
-      if (label.startsWith("CLOUDFLARE") && /[<$]/.test(m[0])) return false;
       // published checksums / integrity digests are not secrets
       if (label.startsWith("long ") && /sha-?\d{3}|checksum|digest|integrity/i.test(line)) return false;
       if (label === "long hex string" && /(^|\/)SHA256SUMS\.txt$/.test(f)) return false;
@@ -50,4 +47,4 @@ for (const f of files) {
   }
 }
 if (errors.length) fail(errors);
-console.log(`OK: scanned ${files.length} files; no env files or token-like strings (docs/, lockfile and vendored engine excluded from content scan).`);
+console.log(`OK: scanned ${files.length} files; no env files or token-like strings (docs/ and lockfile excluded from content scan).`);

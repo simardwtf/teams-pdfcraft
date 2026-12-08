@@ -3,7 +3,9 @@ dist
 .env
 .env.*
 !.env.example
-.wrangler
+vendor/pdfcraft/web/
+vendor/pdfcraft/*.zip
+vendor/pdfcraft/*.zip.part
 *.zip
 teams-app/build
 teams-app/env/*.local

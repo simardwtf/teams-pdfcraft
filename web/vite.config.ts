@@ -9,8 +9,21 @@ import basicSsl from "@vitejs/plugin-basic-ssl";
 const webDir = dirname(fileURLToPath(import.meta.url));
 const repoRoot = resolve(webDir, "..");
 
-/** Pages served at bare paths (/tab, /config, /auth-start, /auth-end). */
-const PAGES = ["tab", "config", "auth-start", "auth-end"] as const;
+/**
+ * HTML entries (web/<name>.html). index is the site root; every other page is assembled to
+ * <name>/index.html and served at <basePath><name>/ (scripts/assemble.mjs).
+ */
+const PAGES = ["index", "tab", "config", "auth-start", "auth-end", "privacy", "terms", "support"] as const;
+
+/** GitHub Pages project-site base path from project.config.json, e.g. "/teams-pdfcraft/". */
+function readBasePath(): string {
+  const parsed: unknown = JSON.parse(readFileSync(join(repoRoot, "project.config.json"), "utf8"));
+  const value = parsed && typeof parsed === "object" && "basePath" in parsed ? parsed.basePath : undefined;
+  if (typeof value !== "string" || !/^\/[A-Za-z0-9._-]+\/$/.test(value) || value === "/./" || value === "/../") {
+    throw new Error(`project.config.json basePath must be "/<repo>/", got ${JSON.stringify(value)}`);
+  }
+  return value;
+}
 
 const ZERO_GUID = "00000000-0000-0000-0000-000000000000";
 const GUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -52,21 +65,27 @@ const MIME: Record<string, string> = {
 };
 
 /**
- * Dev only: serve the bare page paths like Cloudflare Pages does, and the vendored
- * engine at /pdfcraft/<version>/ from vendor/pdfcraft/web/pdfcraft-web-<version>/.
+ * Dev only: serve pages at <base><name>/ like GitHub Pages serves <name>/index.html (redirecting
+ * <base><name> to the trailing-slash URL), and the engine at <base>pdfcraft/<version>/ from
+ * vendor/pdfcraft/web/pdfcraft-web-<version>/ (run `pnpm fetch:engine` first).
  */
-function devRoutes(version: string): Plugin {
+function devRoutes(base: string, version: string): Plugin {
   const engineDir = resolve(repoRoot, "vendor", "pdfcraft", "web", `pdfcraft-web-${version}`);
-  const prefix = `/pdfcraft/${version}/`;
+  const prefix = `${base}pdfcraft/${version}/`;
   return {
     name: "teams-pdfcraft-dev-routes",
     apply: "serve",
     configureServer(server) {
       server.middlewares.use((req, res, next) => {
         const url = new URL(req.url ?? "/", "https://localhost");
-        const page = PAGES.find((p) => url.pathname === `/${p}`);
+        const page = PAGES.find((p) => p !== "index" && (url.pathname === `${base}${p}` || url.pathname === `${base}${p}/`));
         if (page) {
-          req.url = `/${page}.html${url.search}`;
+          if (!url.pathname.endsWith("/")) {
+            res.statusCode = 301;
+            res.setHeader("Location", `${url.pathname}/${url.search}`);
+            return res.end();
+          }
+          req.url = `${base}${page}.html${url.search}`;
           return next();
         }
         if (!url.pathname.startsWith(prefix)) return next();
@@ -86,14 +105,17 @@ function devRoutes(version: string): Plugin {
 
 export default defineConfig(({ command }) => {
   const version = readPdfCraftVersion();
+  const base = readBasePath();
   return {
-    base: "/",
+    base,
     root: webDir,
     publicDir: false,
-    plugins: [react(), ...(command === "serve" ? [basicSsl(), devRoutes(version)] : [])],
+    plugins: [react(), ...(command === "serve" ? [basicSsl(), devRoutes(base, version)] : [])],
     define: {
       __ENTRA_APP_ID__: JSON.stringify(readEntraAppId()),
       __PDFCRAFT_VERSION__: JSON.stringify(version),
+      // Vitest forces base "/", so code reads the site base path from this define, not BASE_URL.
+      __BASE_PATH__: JSON.stringify(base),
     },
     server: { port: 53000, strictPort: true },
     build: {

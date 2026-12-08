@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="referrer" content="strict-origin-when-cross-origin" />
+    <title>Privacy policy: simardwtf PDF Sign</title>
+    <link rel="stylesheet" href="/src/pages/site.css" />
+  </head>
+  <body>
+    <header>
+      <nav><a href="../">Home</a><a href="../privacy/">Privacy</a><a href="../terms/">Terms of use</a><a href="../support/">Support</a></nav>
+    </header>
+    <main>
+      <h1>Privacy policy</h1>
+      <p>
+        This policy covers the simardwtf PDF Sign app for Microsoft Teams and the website it is served from,
+        <code>https://simardwtf.github.io/teams-pdfcraft/</code>. The source code is public at
+        <a href="https://github.com/simardwtf/teams-pdfcraft">github.com/simardwtf/teams-pdfcraft</a>, so every statement
+        below can be checked against it.
+      </p>
+
+      <h2>Who publishes the app</h2>
+      <p>
+        The app is published from the GitHub account <a href="https://github.com/simardwtf">simardwtf</a>. Contact
+        details are on the <a href="../support/">support page</a>.
+      </p>
+
+      <h2>No backend, no collection by the publisher</h2>
+      <p>
+        The app is a set of static files (HTML, JavaScript, WebAssembly). It has no server, database, analytics,
+        telemetry or advertising. The publisher does not receive, store or see your files, your account details or your
+        access tokens.
+      </p>
+
+      <h2>What the app accesses, and where it goes</h2>
+      <ul>
+        <li>
+          <strong>Sign-in.</strong> You sign in with your Microsoft work or school account through Microsoft Entra ID,
+          using the Microsoft Authentication Library (MSAL) inside Teams. The app requests the delegated Microsoft Graph
+          permissions <code>Files.ReadWrite.All</code>, <code>User.Read</code> and <code>offline_access</code>.
+          Delegated permissions only reach files you can already open.
+        </li>
+        <li>
+          <strong>File lists.</strong> The app reads the names and metadata of PDF files in your OneDrive (recent files
+          and search) or in the current channel's Files folder, from Microsoft Graph.
+        </li>
+        <li>
+          <strong>File content.</strong> When you open a PDF, your browser downloads it directly from Microsoft. The
+          PdfCraft editor runs inside your browser. When you save, your browser uploads the signed copy to the same
+          folder through Microsoft Graph. PDF content travels only between your browser and Microsoft.
+        </li>
+        <li>
+          <strong>Original files.</strong> The app never modifies, overwrites or deletes the file you opened. It only
+          creates a new file next to it.
+        </li>
+      </ul>
+
+      <h2>Storage, retention and deletion</h2>
+      <ul>
+        <li>
+          Opened PDFs are held in your browser's memory only while the tab is open. The app does not cache them on disk.
+        </li>
+        <li>
+          Access tokens are kept by MSAL in your browser (memory and session storage) for the session and are never
+          logged or sent anywhere except Microsoft.
+        </li>
+        <li>
+          The PdfCraft editor can use your browser's local storage on your device for its own interface state. It stays
+          on your device; clearing your browser or Teams cache removes it.
+        </li>
+        <li>
+          Signed copies you save are files in your OneDrive or SharePoint, kept and deleted under your organization's
+          Microsoft 365 policies. You can delete them like any other file.
+        </li>
+        <li>
+          To revoke the app's access, remove it in Teams, and remove its consent at
+          <a href="https://myapps.microsoft.com">myapps.microsoft.com</a> or ask your administrator.
+        </li>
+      </ul>
+
+      <h2>Security controls</h2>
+      <ul>
+        <li>All traffic uses HTTPS. The app holds no client secret, certificate or server-side credentials.</li>
+        <li>
+          The editor runs in a same-origin frame and exchanges file bytes with the tab only through messages that are
+          checked for origin, sender window, PDF signature and a 100 MiB size limit.
+        </li>
+        <li>The app loads no third-party scripts, fonts or CDNs.</li>
+      </ul>
+
+      <h2>Services operated by others</h2>
+      <ul>
+        <li>
+          <strong>Microsoft</strong> (Teams, Entra ID, Microsoft Graph, OneDrive, SharePoint) processes your account and
+          files under your organization's agreement with Microsoft and the
+          <a href="https://privacy.microsoft.com/privacystatement">Microsoft Privacy Statement</a>.
+        </li>
+        <li>
+          <strong>GitHub Pages</strong> serves the app's static files. GitHub may log technical request data such as IP
+          addresses, as described in the
+          <a href="https://docs.github.com/site-policy/privacy-policies/github-general-privacy-statement">GitHub General Privacy Statement</a>.
+          No file content or token is sent to GitHub.
+        </li>
+      </ul>
+
+      <h2>Changes</h2>
+      <p>
+        Changes to this policy are published on this page; its history is in the public source repository.
+      </p>
+    </main>
+    <footer>
+      <a href="../">Home</a><a href="../terms/">Terms of use</a><a href="../support/">Support</a>
+    </footer>
+  </body>
+</html>

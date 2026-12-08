@@ -1,0 +1,48 @@
+/* Public static pages (landing, privacy, terms, support). System fonts only: no web fonts, no CDNs. */
+:root {
+  color-scheme: light dark;
+}
+
+body {
+  margin: 0;
+  font-family: "Segoe UI", -apple-system, BlinkMacSystemFont, Roboto, "Helvetica Neue", sans-serif;
+  line-height: 1.55;
+}
+
+header,
+main,
+footer {
+  max-width: 46rem;
+  margin: 0 auto;
+  padding: 0 1.25rem;
+}
+
+header {
+  padding-top: 1.5rem;
+}
+
+header nav a,
+footer a {
+  margin-right: 1rem;
+}
+
+h1 {
+  font-size: 1.75rem;
+  margin: 1rem 0 0.5rem;
+}
+
+h2 {
+  font-size: 1.2rem;
+  margin-top: 2rem;
+}
+
+footer {
+  margin-top: 3rem;
+  padding-bottom: 2rem;
+  font-size: 0.875rem;
+  opacity: 0.8;
+}
+
+code {
+  font-size: 0.95em;
+}

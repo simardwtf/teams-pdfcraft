@@ -78,10 +78,12 @@ if ($NeedRust) {
   Write-Host "cargo  $(cargo --version)"
 }
 
-# Wrangler is a repo devDependency (not global); install repo deps from the lockfile.
+# Install repo deps from the lockfile, then download and verify the pinned PdfCraft engine for the dev server.
 Push-Location $RepoRoot
 try {
   pnpm install --frozen-lockfile
-  Write-Host "wrangler $(pnpm exec wrangler --version | Select-Object -Last 1)"
+  if ($LASTEXITCODE -ne 0) { Write-Error 'pnpm install failed.'; exit 1 }
+  pnpm fetch:engine
+  if ($LASTEXITCODE -ne 0) { Write-Error 'pnpm fetch:engine failed (download or checksum).'; exit 1 }
 } finally { Pop-Location }
 Write-Host 'Bootstrap OK.'

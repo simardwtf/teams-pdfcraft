@@ -4,4 +4,3 @@ minimumReleaseAgeExclude:
   - '@azure/msal-browser@5.31.1'
 allowBuilds:
   esbuild: true
-  workerd: true

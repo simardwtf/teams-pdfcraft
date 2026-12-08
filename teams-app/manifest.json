@@ -4,18 +4,18 @@
   "version": "1.0.0",
   "id": "97a4dbee-e014-48f6-bd09-85e4ddd399aa",
   "developer": {
-    "name": "Teams PdfCraft",
-    "websiteUrl": "https://pdf.votredomaine.com/tab",
-    "privacyUrl": "https://pdf.votredomaine.com/tab",
-    "termsOfUseUrl": "https://pdf.votredomaine.com/tab"
+    "name": "simardwtf",
+    "websiteUrl": "https://simardwtf.github.io/teams-pdfcraft/",
+    "privacyUrl": "https://simardwtf.github.io/teams-pdfcraft/privacy/",
+    "termsOfUseUrl": "https://simardwtf.github.io/teams-pdfcraft/terms/"
   },
   "name": {
-    "short": "PDF",
-    "full": "PDF open, sign and save"
+    "short": "simardwtf PDF Sign",
+    "full": "simardwtf PDF Sign: open, sign visually, save a copy"
   },
   "description": {
     "short": "Open a PDF from OneDrive or channel files, sign it visually, save a copy.",
-    "full": "Open a PDF from your OneDrive or from the current channel's Files folder, view it and add a visual signature with PdfCraft, then upload the result to the same folder as a new file named <name>_signed.pdf. The original is never overwritten. Visual fill and sign only: no certificate-based digital signatures. PDF bytes travel only between your browser and Microsoft Graph."
+    "full": "Open a PDF from your OneDrive or from the current channel's Files folder, view it and add a visual signature (drawn, typed or image) with the open-source PdfCraft editor, then upload the result to the same folder as a new file named <name>_signed.pdf. The original is never overwritten.\n\nFor people who need to sign or annotate a PDF without leaving Teams. Works in personal scope and in standard, private and shared team channels for users of the organization that owns the channel. Not available in group chats or meetings, and not for external (other-organization) members of shared channels.\n\nLimitations: visual fill and sign only, no certificate-based digital signatures, no send-for-signature routing. PDFs up to 100 MiB.\n\nRequirements: a Microsoft 365 work or school account. On first use the app asks for delegated Microsoft Graph consent (Files.ReadWrite.All, User.Read, offline_access); if your organization blocks user consent, an administrator must grant it.\n\nPrivacy: the app has no backend. PDF bytes travel only between your browser and Microsoft Graph.\n\nHelp and contact: https://simardwtf.github.io/teams-pdfcraft/support/"
   },
   "icons": {
     "color": "color.png",
@@ -26,26 +26,27 @@
     {
       "entityId": "pdfcraft",
       "name": "PDF",
-      "contentUrl": "https://pdf.votredomaine.com/tab",
-      "websiteUrl": "https://pdf.votredomaine.com/tab",
+      "contentUrl": "https://simardwtf.github.io/teams-pdfcraft/tab/",
+      "websiteUrl": "https://simardwtf.github.io/teams-pdfcraft/tab/",
       "scopes": ["personal"]
     }
   ],
   "configurableTabs": [
     {
-      "configurationUrl": "https://pdf.votredomaine.com/config",
+      "configurationUrl": "https://simardwtf.github.io/teams-pdfcraft/config/",
       "canUpdateConfiguration": true,
       "scopes": ["team"]
     }
   ],
+  "supportsChannelFeatures": "tier1",
   "permissions": [],
-  "validDomains": ["pdf.votredomaine.com", "teams-pdfcraft.pages.dev"],
+  "validDomains": ["simardwtf.github.io"],
   "showLoadingIndicator": true,
   "webApplicationInfo": {
     "id": "00000000-0000-0000-0000-000000000000",
     "nestedAppAuthInfo": [
       {
-        "redirectUri": "brk-multihub://pdf.votredomaine.com",
+        "redirectUri": "brk-multihub://simardwtf.github.io",
         "scopes": ["Files.ReadWrite.All", "User.Read", "offline_access"]
       }
     ]

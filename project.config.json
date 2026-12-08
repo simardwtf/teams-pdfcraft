@@ -1,5 +1,5 @@
 {
-  "publicHost": "pdf.votredomaine.com",
-  "pagesProject": "teams-pdfcraft",
+  "publicHost": "simardwtf.github.io",
+  "basePath": "/teams-pdfcraft/",
   "entraAppId": "00000000-0000-0000-0000-000000000000"
 }

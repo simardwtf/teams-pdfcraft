@@ -3,7 +3,7 @@
 Pinned: PdfCraft 0.23.2, zip SHA256 `b5e754838b000e4ad1633cfe9f73b268a3a1dc905ffcfbfdbadd530c9358dedb` (matches SHA256SUMS.txt). Extracted to `vendor/pdfcraft/web/pdfcraft-web-0.23.2/` (40 files, 132,668,647 bytes; full list in `vendor/pdfcraft/INVENTORY.txt`).
 Method: static reading only (HOSTING.md, index.html, JS glue, strings/sections of the wasm). Nothing downloaded was executed, so runtime behaviour of items b to d is not confirmed.
 
-**Result: STOP. `pdfcraft-web-4f567adfec4b02d7_bg.wasm` is 116,594,438 bytes, over the 25 MiB Cloudflare Pages Free file limit. See `BLOCKERS.md`.** The findings below are recorded for when that is resolved.
+**Result (2026-12-07): STOP. `pdfcraft-web-4f567adfec4b02d7_bg.wasm` is 116,594,438 bytes, over the 25 MiB Cloudflare Pages Free file limit.** **Superseded 2026-12-08:** the app moved to GitHub Pages (no per-file limit, 1 GB site limit), which serves the unmodified release under `/teams-pdfcraft/pdfcraft/0.23.2/`; see `docs/github-pages.md` and `BLOCKERS.md`.
 
 | Item | Answer | Evidence | Planned approach |
 |---|---|---|---|
@@ -37,7 +37,7 @@ Visual signing exists and is flattened by the engine, in the native-embed path:
 Host to app: `{type:"pdfcraft:open", name, bytes:ArrayBuffer}` (transfer; host open limit 512 MiB, name cut to 255), `{type:"pdfcraft:host", version, handoff?}`, `{type:"pdfcraft:saved", id}`. App to host: `{type:"pdfcraft:ready", version:"1", appVersion}`, `{type:"pdfcraft:save", name, bytes, id?, saveAs?}`, `{type:"pdfcraft:dirty", dirty}`, `{type:"pdfcraft:failed", error, id?}`, `{type:"pdfcraft:handoff", ...}`. Only the same-origin parent window is heard and answered. The shell must accept messages only from `event.origin === location.origin` and `event.source === iframe.contentWindow`.
 
 ## Decision
-a, b, c exist, so no bridge would be needed and no wasm change. d is verified from source. e is no. But even the best size-optimized rebuild is 43.7 to 45.5 MiB, over the 25 MiB Cloudflare Pages Free file limit, so the build cannot be deployed. No workaround attempted. Phase 0 ends here with `BLOCKERS.md`.
+a, b, c exist, so no bridge would be needed and no wasm change. d is verified from source. e is no. The 25 MiB Cloudflare Pages Free stop (no rebuild got under it) is superseded by GitHub Pages hosting; the unmodified upstream release is served.
 
 ## Other notes
 - `index.html` is a module script that loads `./pdfcraft-web-<hash>.js` and `./..._bg.wasm` with relative URLs, so a versioned path `/pdfcraft/0.23.2/` works. It carries SRI hashes; any edit to those files breaks them.

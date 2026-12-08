@@ -1,27 +1,25 @@
-// Placeholder guard. Phase 6 (deploy) must run this first and stop on failure.
-import { loadConfig, PLACEHOLDER_HOST, fail } from "./lib.mjs";
+// Deploy gate. The Pages workflow runs this first and stops on failure; nothing is built or deployed
+// while the Entra app ID is the all-zero placeholder or the config does not match the repository.
+import { loadConfig, PLACEHOLDER_APP_ID, fail } from "./lib.mjs";
 
-const { publicHost, pagesProject, entraAppId } = loadConfig();
+let cfg;
+try {
+  cfg = loadConfig();
+} catch (e) {
+  fail(e.message);
+}
 const errors = [];
 
-if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/.test(entraAppId)) {
-  errors.push(`entraAppId is not a GUID: "${entraAppId}"`);
-} else if (/^[0-]+$/.test(entraAppId)) {
-  errors.push("entraAppId is still all zeros. Set it in project.config.json.");
+if (cfg.entraAppId === PLACEHOLDER_APP_ID) {
+  errors.push("entraAppId is still all zeros. Register the Entra app and set it in project.config.json (see docs/entra.md).");
 }
 
-if (publicHost === PLACEHOLDER_HOST) {
-  errors.push(`publicHost is still the placeholder ${PLACEHOLDER_HOST}. Set it in project.config.json.`);
-} else if (
-  !/^(?=.{1,253}$)([a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,}$/.test(publicHost) ||
-  publicHost.endsWith(".pages.dev")
-) {
-  errors.push(`publicHost "${publicHost}" must be a custom domain host name (no scheme, no path, not *.pages.dev).`);
-}
-
-if (!/^[a-z0-9][a-z0-9-]{0,56}[a-z0-9]$/.test(pagesProject)) {
-  errors.push(`pagesProject "${pagesProject}" is not a valid Cloudflare Pages project name.`);
+// In GitHub Actions, the config must describe the repository being deployed: a project site of
+// <owner>/<repo> is served at https://<owner>.github.io/<repo>/.
+const repository = process.env.GITHUB_REPOSITORY;
+if (repository && repository.toLowerCase() !== `${cfg.owner}/${cfg.repo}`.toLowerCase()) {
+  errors.push(`project.config.json describes ${cfg.owner}/${cfg.repo} (${cfg.siteUrl}) but this is ${repository}.`);
 }
 
 if (errors.length) fail(errors);
-console.log(`OK: config set (host ${publicHost}, project ${pagesProject}, app ${entraAppId}).`);
+console.log(`OK: config set (site ${cfg.siteUrl}, app ${cfg.entraAppId}).`);

@@ -4,4 +4,4 @@ Asset: pdfcraft-web-0.23.2.zip (49477450 bytes)
 SHA256: b5e754838b000e4ad1633cfe9f73b268a3a1dc905ffcfbfdbadd530c9358dedb
 Verified against SHA256SUMS.txt from the same release: MATCH (SHA256SUMS.txt.asc GPG signature not checked)
 License: MIT OR Apache-2.0 (LICENSE-MIT, LICENSE-APACHE, NOTICE, ATTRIBUTION.md, licenses/ kept in web/pdfcraft-web-0.23.2/)
-STATUS: Phase 0 FAILED the 25 MiB per-file limit: pdfcraft-web-4f567adfec4b02d7_bg.wasm = 116594438 bytes. Size-optimized rebuild from tag v0.23.2 (commit 1955e5635f37405e001a086eb00f06762d3296a7) reached 47680648 bytes (stable) / 45838038 bytes (nightly build-std), still over 26214400. No vendor/pdfcraft/build/ was created. See /BLOCKERS.md and /docs/pdfcraft-embedding.md
+STATUS: served unmodified on GitHub Pages (no per-file size limit; 1 GB site limit). Main wasm pdfcraft-web-4f567adfec4b02d7_bg.wasm = 116594438 bytes; fetched and verified at build time, never committed. The earlier Cloudflare Pages 25 MiB per-file blocker is superseded; see /BLOCKERS.md and /docs/pdfcraft-embedding.md

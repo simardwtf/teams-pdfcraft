@@ -2,6 +2,7 @@ import { StrictMode, useEffect, useState } from "react";
 import { createRoot } from "react-dom/client";
 import { makeStyles, MessageBar, MessageBarBody, MessageBarTitle, Text, Title3 } from "@fluentui/react-components";
 import { app, pages } from "@microsoft/teams-js";
+import { appUrl, CHANNEL_TAB_ROUTE, SUPPORT_ROUTE } from "../config";
 import { initializeTeams } from "../teams";
 import { Loading } from "../ui/common";
 import { TeamsFluentProvider } from "../ui/theme";
@@ -20,7 +21,7 @@ function Config() {
   useEffect(() => {
     initializeTeams().then(
       (context) => {
-        const contentUrl = new URL("/tab?mode=channel", location.origin).href;
+        const contentUrl = appUrl(CHANNEL_TAB_ROUTE);
         pages.config.registerOnSaveHandler((saveEvent) => {
           pages.config
             .setConfig({
@@ -62,6 +63,12 @@ function Config() {
               copy as a new file next to the original. Originals are never overwritten.
             </Text>
             <Text>Select Save to add the tab.</Text>
+            <Text>
+              Help and contact:{" "}
+              <a href={appUrl(SUPPORT_ROUTE)} target="_blank" rel="noopener noreferrer">
+                support page
+              </a>
+            </Text>
           </>
         )}
       </div>

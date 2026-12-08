@@ -1,6 +1,6 @@
 import { authentication } from "@microsoft/teams-js";
 import { createRedirectClient } from "../auth/redirect-client";
-import { AUTH_END_PATH, GRAPH_SCOPES } from "../config";
+import { appUrl, AUTH_END_ROUTE, GRAPH_SCOPES } from "../config";
 import { initializeTeams } from "../teams";
 import { showAuthStatus } from "./auth-status";
 
@@ -11,7 +11,7 @@ async function start(): Promise<void> {
   await pca.acquireTokenRedirect({
     scopes: [...GRAPH_SCOPES],
     loginHint: context.user?.loginHint,
-    redirectUri: new URL(AUTH_END_PATH, location.origin).href,
+    redirectUri: appUrl(AUTH_END_ROUTE),
   });
 }
 

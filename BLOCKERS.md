@@ -1,22 +1,32 @@
 # BLOCKERS
 
-## Phase 0 stop condition: PdfCraft engine wasm exceeds 25 MiB (Cloudflare Pages Free); size-optimized rebuild attempted and failed
+## Open: publication prerequisites (owner action required)
+
+Nothing below can be done from this repository; none of it has been done. The Teams Store submission is **blocked** until all are resolved. Details and sources: `docs/store-submission.md`.
+
+1. **Entra app registration.** No verified client id exists. `project.config.json` `entraAppId` and the manifest `webApplicationInfo.id` stay `00000000-0000-0000-0000-000000000000`; `pnpm check:config` and the Pages workflow refuse to deploy with it. Register as multitenant per `docs/entra.md`.
+2. **Publisher identity.** No legal publisher name (person or entity) is verified. The manifest and pages use only the GitHub account name `simardwtf`, which must also equal the Partner Center publisher display name. The privacy policy and terms do not name a legal owner or governing law.
+3. **Contact information.** The Store requires contact details in the privacy policy and support contact reachable without sign-in. The only published channel is GitHub Issues on this repository, which needs a GitHub sign-in. A publisher email or no-sign-in contact form is missing.
+4. **Own domain.** The Store requires terms of use "hosted on your own domain" and app domains under the publisher's control. `simardwtf.github.io` is account-controlled but not a publisher-owned domain; a validator may reject it. A custom domain would require updating the manifest URLs, `validDomains`, the `brk-multihub://` redirect and the Entra redirect URIs together.
+5. **Publisher verification** (Entra, needs a Microsoft AI Cloud Partner Program ID) and **publisher attestation** (after listing): not started.
+6. **Partner Center** account, Store/marketplace terms acceptance: owner only, not done.
+7. **Validation evidence:** test tenant and accounts, test notes, demo video, real screenshots in Teams chrome, Teams app validation tool report, mobile and private/shared channel testing: none exist yet.
+8. **Repository license:** the repository has no `LICENSE` file for its own code. PdfCraft's licenses ship with the engine. The owner should choose a license for the public repository.
+
+## Superseded: PdfCraft engine wasm exceeds 25 MiB (Cloudflare Pages Free)
+
+Superseded on 2026-12-08 by the move to GitHub Pages (approved by the owner, together with the public repository). GitHub Pages documents no per-file size limit for a published site, only a 1 GB site limit (this site is about 127 MiB). The unmodified upstream wasm is served; it is downloaded from the official release and verified at build time and never committed (it exceeds GitHub's 100 MB git file limit). Original findings, kept for the record:
 
 - `pdfcraft-web-0.23.2.zip` SHA256 `b5e754838b000e4ad1633cfe9f73b268a3a1dc905ffcfbfdbadd530c9358dedb` (verified against release SHA256SUMS.txt).
-- Upstream release file `pdfcraft-web-4f567adfec4b02d7_bg.wasm` is **116,594,438 bytes (111.19 MiB)**; limit is 26,214,400 bytes (25 MiB). Pages enforces it on the file as uploaded, so compression does not help. Release HOSTING.md claims "about 13 MB"; the actual artifact does not match.
-- **Rebuild from source (tag v0.23.2, commit `1955e5635f37405e001a086eb00f06762d3296a7`) with no source changes, only build flags, results (wasm-bindgen 0.2.129 `--target web`, then Binaryen version_134 `wasm-opt -Oz --converge`, names stripped):**
+- Upstream release file `pdfcraft-web-4f567adfec4b02d7_bg.wasm` is **116,594,438 bytes (111.19 MiB)**; the Cloudflare Pages Free limit was 26,214,400 bytes (25 MiB) per file. Release HOSTING.md claims "about 13 MB"; the actual artifact does not match.
+- Rebuilds from source (tag v0.23.2, commit `1955e5635f37405e001a086eb00f06762d3296a7`, build flags only, wasm-bindgen 0.2.129 `--target web`, Binaryen version_134 `wasm-opt -Oz --converge`):
 
   | Build | Final `_bg.wasm` | MiB | vs 25 MiB |
   |---|---|---|---|
-  | upstream release (thin LTO, opt-level 3 per release profile, wasm-opt z) | 116,594,438 | 111.2 | 4.45x |
+  | upstream release (thin LTO, opt-level 3, wasm-opt z) | 116,594,438 | 111.2 | 4.45x |
   | stable 1.100, `opt-level=z`, fat LTO, `panic=abort`, codegen-units=1, wasm-opt -Oz | 47,680,648 | 45.47 | 1.82x |
-  | nightly 1.102 + `-Zbuild-std=std,panic_abort`, `-Cpanic=immediate-abort`, `-Zlocation-detail=none`, `-Zfmt-debug=none`, same opt/LTO, wasm-opt -Oz | 45,838,038 | 43.71 | 1.75x |
+  | nightly 1.102 + `-Zbuild-std=std,panic_abort`, `-Cpanic=immediate-abort`, `-Zlocation-detail=none`, `-Zfmt-debug=none`, wasm-opt -Oz | 45,838,038 | 43.71 | 1.75x |
 
-  Extra binaryen passes (`--merge-similar-functions`, dedupe, remove-unused) gave 0 further bytes.
-- Why it stops there: in the 47.7 MB build, code is 35.7 MB and data is 11.7 MB (13,797 small `.rodata` segments: Unicode/ICU tables, font and glyph data, UI icons, shaders; no single removable blob, the largest is 1.7 MB). Per-crate size shows the UI framework dominates (`craft_ui_contract` generic monomorphizations alone 11.4 MB of 41 MB code, then `core`, `pdfcraft_ui_egui`, egui/wgpu/naga). Every optional engine feature together (JS engine boa, OCR rten, docx/pptx/rtf export, xfa, sign, print, preflight, redact, tiff/exr/webp, a11y, optimize) is only about 5.9 MB of the pre-opt size. Dropping all of them would still leave roughly 40 MB, and they sit behind unconditional dependencies in the engine and UI crates, so removing them needs a source fork of a very large codebase, not a bounded build change. The wasm cannot reach 25 MiB without such a fork.
-- Per the hard rules there is no workaround: no splitting the wasm, no external hosting, no R2/CDN, no Worker. `vendor/pdfcraft/build/` was deliberately **not** created, because no compliant engine exists. The 111 MB upstream wasm also cannot be pushed to a normal GitHub repo; `vendor/pdfcraft/.gitignore` excludes it and the zip.
-- Other release files are fine (next largest: `models/text-recognition.onnx` 9.7 MB).
+- Code dominated by the UI framework (`craft_ui_contract` monomorphizations 11.4 MB of 41 MB code); all optional engine features together were about 5.9 MB, so no build-flag-only change could reach 25 MiB.
 
-Options for the operator (not done): (1) accept a source fork of PdfCraft that removes most of the engine and UI features (needs a time budget well beyond a build-flag change; no guarantee of reaching 25 MiB), (2) host the engine on a platform with a larger per-file limit (needs a spec change: the Pages 25 MiB rule and the "no other server" rule), (3) use a different PDF engine that fits (spec change), or (4) wait for an upstream release that is smaller.
-
-Secondary note (not a blocker): upstream `_headers` and `.htaccess` send `Cross-Origin-Opener-Policy: same-origin`; the spec forbids COOP on this site, so do not copy those header files.
+Secondary note (still applies): upstream `_headers` and `.htaccess` send `Cross-Origin-Opener-Policy: same-origin`; do not copy them (GitHub Pages ignores them anyway, and COOP would break the Teams iframe).

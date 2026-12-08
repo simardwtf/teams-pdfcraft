@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="referrer" content="strict-origin-when-cross-origin" />
+    <title>Support: simardwtf PDF Sign</title>
+    <link rel="stylesheet" href="/src/pages/site.css" />
+  </head>
+  <body>
+    <header>
+      <nav><a href="../">Home</a><a href="../privacy/">Privacy</a><a href="../terms/">Terms of use</a><a href="../support/">Support</a></nav>
+    </header>
+    <main>
+      <h1>Support</h1>
+
+      <h2>Contact the publisher</h2>
+      <p>
+        The app is published from the GitHub account <a href="https://github.com/simardwtf">simardwtf</a>. Report a
+        problem or ask a question by opening an issue at
+        <a href="https://github.com/simardwtf/teams-pdfcraft/issues">github.com/simardwtf/teams-pdfcraft/issues</a>.
+        Include your Teams client (desktop, web or mobile), what you did, and the error message or HTTP status the tab
+        showed. Never post access tokens or confidential documents.
+      </p>
+
+      <h2>Getting started</h2>
+      <ol>
+        <li>Open the app from Teams (personal tab), or add it as a tab in a team channel and select Save.</li>
+        <li>Select Sign in and accept the requested permissions.</li>
+        <li>Pick a PDF, sign it with PdfCraft's Fill &amp; Sign tools, then select Save.</li>
+        <li>The signed copy appears next to the original as <code>&lt;name&gt;_signed.pdf</code>.</li>
+      </ol>
+
+      <h2>Common problems</h2>
+      <dl>
+        <dt><strong>"Need admin approval" or consent is blocked</strong></dt>
+        <dd>
+          Your organization does not let users consent to apps. Ask a Microsoft 365 administrator to grant consent for the
+          app's delegated Microsoft Graph permissions (<code>Files.ReadWrite.All</code>, <code>User.Read</code>,
+          <code>offline_access</code>), for example from the app's Permissions page in the Teams admin center.
+        </dd>
+        <dt><strong>"You have no access to this file or folder. (HTTP 403)"</strong></dt>
+        <dd>Microsoft Graph refused the request: your account cannot open or write to that location.</dd>
+        <dt><strong>"File too large" or "Not a PDF"</strong></dt>
+        <dd>The app opens files up to 100 MiB that start with a PDF header.</dd>
+        <dt><strong>The app does not appear in a group chat or meeting</strong></dt>
+        <dd>Only personal and team channel scopes are supported.</dd>
+        <dt><strong>External member of a shared channel</strong></dt>
+        <dd>Not supported: the channel's files belong to another organization's tenant.</dd>
+      </dl>
+
+      <h2>Remove the app</h2>
+      <p>
+        Uninstall it in Teams (Apps, Manage your apps). To withdraw the permissions as well, remove the app at
+        <a href="https://myapps.microsoft.com">myapps.microsoft.com</a> or ask your administrator. Signed copies you saved
+        stay in your files until you delete them.
+      </p>
+    </main>
+    <footer>
+      <a href="../">Home</a><a href="../privacy/">Privacy</a><a href="../terms/">Terms of use</a>
+    </footer>
+  </body>
+</html>

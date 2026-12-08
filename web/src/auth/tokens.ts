@@ -7,7 +7,7 @@ import {
   type IPublicClientApplication,
 } from "@azure/msal-browser";
 import { authentication, nestedAppAuth, type app } from "@microsoft/teams-js";
-import { AUTH_START_PATH, AUTHORITY, ENTRA_APP_ID, GRAPH_SCOPES } from "../config";
+import { appUrl, AUTH_START_ROUTE, AUTHORITY, ENTRA_APP_ID, GRAPH_SCOPES } from "../config";
 import { parseFallbackTokenResult } from "./fallback-result";
 
 export interface GetTokenOptions {
@@ -15,7 +15,7 @@ export interface GetTokenOptions {
 }
 
 export interface TokenProvider {
-  /** "naa": MSAL nested app auth through the Teams host; "fallback": Teams auth window + /auth-start. */
+  /** "naa": MSAL nested app auth through the Teams host; "fallback": Teams auth window + auth-start page. */
   readonly mode: "naa" | "fallback";
   /** Token for a Graph call: silent first, interactive only when the identity platform says so. */
   getToken(options: GetTokenOptions): Promise<string>;
@@ -130,7 +130,7 @@ class FallbackTokenProvider implements TokenProvider {
     let raw: string;
     try {
       raw = await authentication.authenticate({
-        url: new URL(AUTH_START_PATH, location.origin).href,
+        url: appUrl(AUTH_START_ROUTE),
         width: 600,
         height: 535,
       });

@@ -1,103 +1,55 @@
-// Assembles the single-origin deploy output in dist/:
-//   /tab.html /config.html /auth-start.html /auth-end.html   (Pages serves /tab, /config, ...)
-//   /assets/*                                                 hashed Vite assets
-//   /pdfcraft/<version>/*                                     vendored PdfCraft engine
-//   /_headers /_redirects                                     from public/
-import { cpSync, mkdirSync, rmSync, renameSync, existsSync, readdirSync, statSync, copyFileSync, readFileSync } from "node:fs";
-import { join, basename, resolve, sep } from "node:path";
-import { createHash } from "node:crypto";
-import { ROOT, DIST, pdfcraftVersion, rel, walk, fail } from "./lib.mjs";
+// Assembles the GitHub Pages artifact in dist/ (served under the configured basePath):
+//   /index.html                        site root page
+//   /<page>/index.html                 every other web page (tab, config, auth-start, auth-end, ...),
+//                                      so each route is a directory URL with a trailing slash
+//   /assets/*                          hashed Vite assets
+//   /pdfcraft/<version>/*              PdfCraft engine, extracted from the checksum-verified release zip
+// GitHub Pages cannot set response headers, so no header or redirect files are produced.
+import { cpSync, mkdirSync, rmSync, renameSync, existsSync, readdirSync } from "node:fs";
+import { join } from "node:path";
+import { ROOT, DIST, REQUIRED_ROUTES, rel, walk, fail } from "./lib.mjs";
+import { enginePin, acquireEngineZip, engineFiles, writeEngine, checkEngineRefs } from "./engine.mjs";
 
-const version = pdfcraftVersion();
 const webDist = join(ROOT, "web", "dist");
-const pages = ["tab", "config", "auth-start", "auth-end"];
-
 if (!existsSync(webDist)) fail("web/dist is missing. Run pnpm build:web first.");
+
+// Verify the engine before touching dist/.
+let pin, files;
+try {
+  pin = enginePin();
+  files = engineFiles(await acquireEngineZip(pin), pin);
+} catch (e) {
+  fail([e.message, "Engine acquisition failed. Do not deploy."]);
+}
 
 rmSync(DIST, { recursive: true, force: true });
 mkdirSync(DIST, { recursive: true });
 
-// 1. Web shell
+// 1. Web shell: <page>.html -> <page>/index.html (index.html stays at the root).
 cpSync(webDist, DIST, { recursive: true });
-for (const p of pages) {
-  const flat = join(DIST, `${p}.html`);
-  const nested = join(DIST, p, "index.html");
-  if (existsSync(flat)) continue;
-  if (existsSync(nested)) {
-    renameSync(nested, flat);
-    if (readdirSync(join(DIST, p)).length === 0) rmSync(join(DIST, p), { recursive: true });
-  } else fail(`web build did not produce ${p}.html`);
+if (!existsSync(join(DIST, "index.html"))) fail("web build did not produce index.html");
+for (const f of readdirSync(DIST)) {
+  if (!f.endsWith(".html") || f === "index.html") continue;
+  const page = f.slice(0, -".html".length);
+  if (existsSync(join(DIST, page))) fail(`dist/${page} already exists; cannot place ${f} at ${page}/index.html`);
+  mkdirSync(join(DIST, page));
+  renameSync(join(DIST, f), join(DIST, page, "index.html"));
 }
+for (const r of REQUIRED_ROUTES) if (!existsSync(join(DIST, r, "index.html"))) fail(`web build did not produce ${r}.html`);
 if (!existsSync(join(DIST, "assets"))) fail("web build did not produce assets/");
 
-// 2. public/ (_headers, _redirects)
-for (const f of readdirSync(join(ROOT, "public"))) {
-  const src = join(ROOT, "public", f);
-  if (statSync(src).isFile()) copyFileSync(src, join(DIST, f));
-  else cpSync(src, join(DIST, f), { recursive: true });
-}
-
-// 3. Engine, from the size-optimised build if present, else the pristine release.
-const candidates = [
-  join(ROOT, "vendor", "pdfcraft", "build"),
-  join(ROOT, "vendor", "pdfcraft", "web", `pdfcraft-web-${version}`),
-];
-const engine = candidates.find((d) => existsSync(join(d, "index.html")));
-if (!engine) fail(`no PdfCraft engine found; looked in ${candidates.map(rel).join(", ")}`);
-
-// Upstream header/server files must never ship (they set COOP); docs are not runtime files.
+// 2. Engine. Upstream server/header files (they set COOP and mean nothing on GitHub Pages) and
+//    hosting docs are not runtime files; licence and attribution files ship with the engine.
 const EXCLUDE = new Set(["_headers", ".htaccess", "hosting.md", "readme.md"]);
-const target = join(DIST, "pdfcraft", version);
-cpSync(engine, target, {
-  recursive: true,
-  filter: (src) => {
-    const n = basename(src).toLowerCase();
-    if (n.endsWith(".zip")) return false;
-    return !EXCLUDE.has(n);
-  },
-});
+const target = join(DIST, "pdfcraft", pin.version);
+const skip = (p) => {
+  const name = p.split("/").pop().toLowerCase();
+  return EXCLUDE.has(name) || name.startsWith(".") || name.endsWith(".zip");
+};
+const written = writeEngine(files, target, skip);
+console.log(`assembled ${rel(DIST)}/: ${walk(DIST).length} files (engine ${pin.asset}, ${written} files)`);
 
-const files = walk(DIST);
-console.log(`assembled ${rel(DIST)}/ from engine ${rel(engine)}: ${files.length} files`);
-
-// 4. Fail closed: every local file the engine's index.html references must exist in dist,
-//    stay inside the engine directory, be non-empty, and (where an integrity hash is given) match it.
-//    A wasm must start with the \0asm magic. Missing files (for example the gitignored pristine
-//    wasm on a clean checkout) stop the build; nothing is faked or substituted.
-const html = readFileSync(join(target, "index.html"), "utf8");
-const refs = new Map(); // relative path -> integrity (or undefined)
-for (const m of html.matchAll(/<(?:link|script)\b[^>]*>/gi)) {
-  const tag = m[0];
-  const href = /\b(?:href|src)="([^"]+)"/i.exec(tag)?.[1];
-  if (href) refs.set(href, /\bintegrity="([^"]+)"/i.exec(tag)?.[1]);
-}
-for (const m of html.matchAll(/(?:from|module_or_path:|content=)\s*['"](\.\/[^'"]+)['"]/g)) if (!refs.has(m[1])) refs.set(m[1], undefined);
-const wasmRefs = [...refs.keys()].filter((r) => /\.wasm($|\?)/.test(r));
-if (wasmRefs.length === 0) fail("engine index.html references no .wasm; refusing to deploy an unrecognised engine layout");
-
-const root = resolve(target);
-const problems = [];
-for (const [ref, integrity] of refs) {
-  if (/^(?:[a-z][a-z0-9+.-]*:|\/\/|\/)/i.test(ref)) {
-    problems.push(`engine references non-local URL ${ref}`);
-    continue;
-  }
-  const p = resolve(root, ref.split(/[?#]/)[0]);
-  if (p !== root && !p.startsWith(root + sep)) {
-    problems.push(`engine reference ${ref} escapes the engine directory`);
-    continue;
-  }
-  if (!existsSync(p) || !statSync(p).isFile()) {
-    problems.push(`referenced file missing from dist: ${ref}`);
-    continue;
-  }
-  const buf = readFileSync(p);
-  if (buf.length === 0) problems.push(`referenced file is empty: ${ref}`);
-  if (/\.wasm$/.test(p) && !(buf.length > 8 && buf[0] === 0 && buf[1] === 0x61 && buf[2] === 0x73 && buf[3] === 0x6d)) problems.push(`not a WebAssembly module: ${ref}`);
-  const sri = integrity && /^(sha256|sha384|sha512)-(.+)$/.exec(integrity);
-  if (sri && createHash(sri[1]).update(buf).digest("base64") !== sri[2]) problems.push(`integrity mismatch for ${ref}`);
-}
-if (problems.length) {
-  fail([...problems, "The engine is incomplete. See docs/toolchain.md, section 'Engine acquisition'. Do not deploy."]);
-}
+// 3. Fail closed on an incomplete or tampered engine.
+const { problems, refs, wasmRefs } = checkEngineRefs(target);
+if (problems.length) fail([...problems, "The engine is incomplete. Do not deploy."]);
 console.log(`engine check OK: ${refs.size} referenced files present (${wasmRefs.join(", ")})`);

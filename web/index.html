@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="referrer" content="strict-origin-when-cross-origin" />
+    <title>simardwtf PDF Sign for Microsoft Teams</title>
+    <link rel="stylesheet" href="/src/pages/site.css" />
+  </head>
+  <body>
+    <header>
+      <nav><a href="./">Home</a><a href="privacy/">Privacy</a><a href="terms/">Terms of use</a><a href="support/">Support</a></nav>
+    </header>
+    <main>
+      <h1>simardwtf PDF Sign</h1>
+      <p>
+        A Microsoft Teams tab for opening a PDF from your OneDrive or from a channel's Files folder, adding a visual
+        signature with the open-source <a href="https://github.com/storytold/pdfcraft">PdfCraft</a> editor, and saving the
+        result as a new file next to the original.
+      </p>
+
+      <h2>What it does</h2>
+      <ul>
+        <li>Personal tab: lists recent PDFs from your OneDrive and searches your OneDrive for PDFs.</li>
+        <li>Channel tab: browses the channel's Files folder and its subfolders.</li>
+        <li>
+          Opens the PDF in PdfCraft inside the tab. You place a drawn, typed or image signature with PdfCraft's Fill
+          &amp; Sign tools.
+        </li>
+        <li>
+          Saves the signed copy in the same folder as <code>&lt;name&gt;_signed.pdf</code> (then
+          <code>_signed-2.pdf</code>, and so on). The original file is only read, never changed or overwritten.
+        </li>
+      </ul>
+
+      <h2>What it does not do</h2>
+      <ul>
+        <li>No certificate-based digital signatures, smart cards, long-term validation or send-for-signature routing.</li>
+        <li>No group chat files and no meeting surfaces.</li>
+        <li>No backend server: PDF content goes only between your browser and Microsoft Graph.</li>
+      </ul>
+
+      <h2>Requirements</h2>
+      <ul>
+        <li>A Microsoft 365 work or school account with Microsoft Teams.</li>
+        <li>
+          Consent to the delegated Microsoft Graph permissions <code>Files.ReadWrite.All</code>, <code>User.Read</code>
+          and <code>offline_access</code>. If your organization does not let users consent to apps, an administrator
+          must grant consent first.
+        </li>
+        <li>PDF files up to 100 MiB.</li>
+      </ul>
+
+      <h2>Get it</h2>
+      <p>
+        The app is not listed in the Microsoft Teams Store. Administrators can build the app package from the
+        <a href="https://github.com/simardwtf/teams-pdfcraft">source repository</a> and upload it to their tenant as a
+        custom app.
+      </p>
+    </main>
+    <footer>
+      <a href="privacy/">Privacy</a><a href="terms/">Terms of use</a><a href="support/">Support</a>
+      <p>Microsoft, Teams, OneDrive and SharePoint are trademarks of the Microsoft group of companies. This app is not made or endorsed by Microsoft.</p>
+    </footer>
+  </body>
+</html>

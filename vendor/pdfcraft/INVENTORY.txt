@@ -1,6 +1,6 @@
 # PdfCraft 0.23.2 web build, extracted from pdfcraft-web-0.23.2.zip into vendor/pdfcraft/web/pdfcraft-web-0.23.2/
 # size_bytes	relative_path
-# files: 40  total bytes: 132668647  (25 MiB = 26214400)
+# files: 40  total bytes: 132668647  (GitHub Pages: no per-file limit, 1 GB site limit; GitHub git push limit 100 MB per file, so the engine is not committed)
 559	.htaccess
 61251	ATTRIBUTION.md
 13372	HOSTING.md
@@ -39,5 +39,5 @@
 3394214	pdfcraft-ocr-worker-d9a7ea5f70977e3a_bg.wasm
 74	pdfcraft-ocr-worker-d9a7ea5f70977e3a_loader.js
 187203	pdfcraft-web-4f567adfec4b02d7.js
-116594438	pdfcraft-web-4f567adfec4b02d7_bg.wasm	<-- EXCEEDS 25 MiB
+116594438	pdfcraft-web-4f567adfec4b02d7_bg.wasm	<-- over 100 MB: not committed, fetched at build
 280	snippets/eframe-d31a8450ea12dfc1/inline0.js
